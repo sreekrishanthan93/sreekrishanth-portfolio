@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP Operating System · Case Study · Sree Krishanth</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Designing a tablet operating system for HP, from research and flows through to the interface itself.">
+<meta name="author" content="Sree Krishanth">
+<link rel="canonical" href="https://sreekrishanth.in/hp-os.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sree Krishanth">
+<meta property="og:title" content="HP Operating System · Case Study · Sree Krishanth">
+<meta property="og:description" content="Designing a tablet operating system for HP, from research and flows through to the interface itself.">
+<meta property="og:url" content="https://sreekrishanth.in/hp-os.html">
+<meta property="og:image" content="https://sreekrishanth.in/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HP Operating System · Case Study · Sree Krishanth">
+<meta name="twitter:description" content="Designing a tablet operating system for HP, from research and flows through to the interface itself.">
+<meta name="twitter:image" content="https://sreekrishanth.in/share-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#ffffff;--ink:#0a0a0a;--muted:rgba(10,10,10,.5);--line:rgba(10,10,10,.12);
+    --ease:cubic-bezier(.19,1,.22,1);--hp:#2d66c8;--hp-bright:#5b9dff;--ink2:#0d0f14;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  body{font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+  @media(hover:hover){body{cursor:none}}
+  .mono{font-family:'Geist Mono',monospace}
+
+  .cursor{position:fixed;top:0;left:0;width:30px;height:30px;border:1.5px solid #fff;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:200;mix-blend-mode:difference;
+    transition:width .3s var(--ease),height .3s var(--ease),opacity .3s;opacity:0}
+  .cursor.on{opacity:1}.cursor.big{width:64px;height:64px;background:rgba(255,255,255,.16)}
+  .cursor.view{width:98px;height:98px;background:var(--hp);border-color:var(--hp);mix-blend-mode:normal}
+  .cursor.view::after{content:"VIEW\A DESIGN";white-space:pre;position:absolute;inset:0;display:grid;place-items:center;
+    color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;text-align:center;line-height:1.3}
+  @media(hover:hover){nav{cursor:default}nav a{cursor:pointer}}
+  @media(hover:none){.cursor{display:none}}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;padding:22px 30px;
+    transition:padding .5s var(--ease)}
+  nav.scrolled{padding:14px 20px}
+  .nav-in{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:0;
+    padding:0;border:1px solid transparent;border-radius:100px;box-shadow:0 0 0 rgba(10,10,10,0);
+    transition:flex-grow .55s var(--ease),gap .5s var(--ease),padding .5s var(--ease),
+      background .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease)}
+  nav.scrolled .nav-in{flex-grow:0;gap:48px;padding:8px 10px 8px 24px;background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    border-color:rgba(10,10,10,.07);box-shadow:0 5px 18px rgba(10,10,10,.05)}
+  .nav-mid{display:flex;align-items:center}
+  .brand{font-weight:700;font-size:16px;letter-spacing:-.01em;transition:opacity .3s}.brand:hover{opacity:.6}
+  .nav-r{display:flex;gap:24px;font-size:14px;font-weight:500}
+  .nav-r a{position:relative;opacity:.72;transition:opacity .3s}.nav-r a:hover{opacity:1}
+  .nav-r a::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:2px;opacity:.5;
+    background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.76,0,.24,1)}
+  .nav-r a:hover::after{transform:scaleX(1)}
+  .nav-cta{position:relative;z-index:0;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;
+    max-width:0;opacity:0;margin-left:0;padding:0;background:var(--ink);color:#fff;border:1px solid transparent;border-radius:100px;
+    font-size:13.5px;font-weight:600;box-shadow:0 0 0 rgba(10,10,10,0);
+    transition:max-width .8s var(--ease),opacity .55s var(--ease),margin-left .8s var(--ease),
+      padding .7s var(--ease),background .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease)}
+  nav.scrolled .nav-cta{max-width:160px;opacity:1;margin-left:20px;padding:9px 19px}
+  .nav-cta:hover{background:#fff;color:#0a0a0a;border-color:#0a0a0a;box-shadow:0 4px 14px rgba(10,10,10,.12)}
+
+  section{position:relative}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);font-weight:600}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--hp);opacity:.8}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+
+  /* HERO */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 5vh;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8;will-change:transform}
+  .b1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:#2d66c8}
+  .b2{width:40vw;height:40vw;right:-6vw;top:-4vw;background:#5b9dff}
+  .b3{width:38vw;height:38vw;right:10vw;bottom:-16vw;background:#679afe}
+  .hero-grain{position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.66);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .hero-inner{position:relative;z-index:2}
+  .hero h1{font-weight:800;letter-spacing:-.04em;line-height:.9;font-size:clamp(52px,11vw,168px);text-transform:uppercase}
+  .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.1em}
+  .hero h1 .ln i{font-style:normal;display:block;transform:translateY(110%);transition:transform 1.1s var(--ease)}
+  .hero.in h1 .ln:nth-child(1) i{transform:none;transition-delay:.05s}
+  .hero.in h1 .ln:nth-child(2) i{transform:none;transition-delay:.16s}
+  .hero h1 em{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;text-transform:none;color:var(--hp)}
+  .hero-sub{margin-top:28px;max-width:620px;font-size:clamp(17px,1.7vw,22px);line-height:1.5;color:#2a2d33}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:clamp(48px,7vw,96px);margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+  .hero-meta .mi span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .hero-meta .mi b{font-size:16px;font-weight:600}
+
+  .sec{padding:clamp(90px,14vh,170px) 0}
+  .chap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .chap-l{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .chap-l::before{content:"";width:26px;height:1px;background:var(--hp);opacity:.8}
+  .dark .chap-l{color:rgba(255,255,255,.6)}
+  .lead{font-weight:700;font-size:clamp(30px,4.6vw,64px);line-height:1.12;letter-spacing:-.03em;max-width:17ch;margin-top:8px}
+  .lead em{font-style:normal;color:var(--hp)}
+  .body{font-size:clamp(16px,1.25vw,18.5px);line-height:1.65;color:#33363c;max-width:56ch;margin-top:26px}
+  .body b{color:var(--ink);font-weight:500}
+  .two{display:grid;grid-template-columns:var(--cols,1fr 1fr);gap:clamp(30px,5vw,74px);align-items:center;margin-top:44px}
+  .two.rev .txt{order:2}
+  @media(max-width:900px){.two,.two.rev{grid-template-columns:1fr;gap:34px}.two.rev .txt{order:0}}
+
+  /* dark */
+  .dark{background:var(--ink2);color:#fff}
+  .research{background:transparent}
+  .dark .lead{color:#fff}.dark .lead em{color:var(--hp-bright)}
+  .dark .body{color:rgba(255,255,255,.72)}.dark .body b{color:#fff}
+
+  /* tablet mockup */
+  .tablet{border-radius:20px;border:1px solid var(--line);background:#eef0f3;overflow:hidden;position:relative;aspect-ratio:16/10}
+  .tablet.port{aspect-ratio:10/14}
+  .tablet img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s var(--ease)}
+  .tablet:hover img{transform:scale(1.03)}
+  .tablet.ph::after{content:attr(data-ph);position:absolute;inset:0;z-index:1;display:grid;place-items:center;text-align:center;padding:24px;
+    font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted);
+    background:repeating-linear-gradient(45deg,#eef0f3,#eef0f3 12px,#e5e8ec 12px,#e5e8ec 24px)}
+  .dark .tablet{border-color:rgba(255,255,255,.1);background:#1a1d24}
+  /* horizontal-scroll module showcase */
+  .hscroll{position:relative}
+  .hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+  .hs-track{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);will-change:transform;
+    padding-left:max(clamp(20px,5vw,64px), calc((100vw - 1280px)/2 + clamp(20px,5vw,64px)));
+    padding-right:clamp(20px,5vw,64px)}
+  .hs-panel{flex:0 0 auto;width:min(62vw,860px)}
+  .hs-panel .tablet{width:100%;aspect-ratio:5/3}
+  @media(max-width:700px){.hs-panel{width:82vw}}
+  .dark .tablet.ph::after{color:rgba(255,255,255,.5);background:repeating-linear-gradient(45deg,#16181d,#16181d 12px,#1b1e24 12px,#1b1e24 24px)}
+
+  .mods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+  @media(max-width:700px){.mods{grid-template-columns:1fr}}
+
+  .ux-ui{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);margin-top:34px}
+  .ux-ui h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--hp);font-weight:700;margin-bottom:10px}
+  .ux-ui p{font-size:15px;line-height:1.6;color:#33363c}
+  @media(max-width:700px){.ux-ui{grid-template-columns:1fr;gap:22px}}
+
+  /* NEXT / footer */
+  .next{padding:clamp(80px,12vh,140px) 0 60px}
+  .next .big{display:block;white-space:nowrap;font-weight:800;font-size:clamp(40px,8vw,120px);letter-spacing:-.04em;line-height:1;
+    text-transform:uppercase;transition:color .4s var(--ease)}
+  .next .big:hover{color:var(--hp)}
+  .next .big .ar{font-weight:400;vertical-align:baseline;margin-left:.08em}
+  .next .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:70px;padding-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+  /* ── mobile menu: hamburger + full screen panel ── */
+  .burger{display:none;position:relative;z-index:2;width:44px;height:44px;margin:-11px -11px -11px 0;
+    align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:inherit}
+  .burger i{position:absolute;left:12px;width:20px;height:2px;background:currentColor;border-radius:2px;
+    transition:transform .45s var(--ease),opacity .25s var(--ease)}
+  .burger i:nth-child(1){transform:translateY(-5px)}
+  .burger i:nth-child(3){transform:translateY(5px)}
+  .sheet-veil{display:none}
+
+  /* it is a <nav>, so every fixed top-bar rule has to be undone here */
+  nav.sheet{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;justify-content:flex-start;
+    background:#0a0a0a;color:#fff;overflow-y:auto;opacity:1;
+    padding:22px 22px calc(26px + env(safe-area-inset-bottom));
+    transform:translateY(100%);will-change:transform;
+    /* visibility cannot be undone by a stray transform rule, so the panel can never
+       cover the page unless body.menu-open is actually set */
+    visibility:hidden;pointer-events:none;
+    transition:transform .6s var(--ease),visibility 0s linear .6s}
+  body.menu-open nav.sheet{transform:none;visibility:visible;pointer-events:auto;
+    transition:transform .6s var(--ease),visibility 0s}
+  .sheet-top{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px}
+  .sheet-brand{font-weight:700;font-size:16px;letter-spacing:-.01em;color:#fff}
+  .sheet-x{position:relative;width:44px;height:44px;margin-right:-11px;background:none;border:0;
+    cursor:pointer;color:#fff}
+  .sheet-x i{position:absolute;left:12px;top:21px;width:20px;height:2px;background:currentColor;border-radius:2px}
+  .sheet-x i:nth-child(1){transform:rotate(45deg)}
+  .sheet-x i:nth-child(2){transform:rotate(-45deg)}
+  .sheet-links{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .sheet-links a{display:block;padding:22px 0;color:#fff;font-weight:700;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:clamp(30px,9vw,46px);line-height:1.06;letter-spacing:-.03em;
+    opacity:0;transform:translateY(20px);
+    transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  .sheet-links a:last-child{border-bottom:0}
+  body.menu-open nav.sheet .sheet-links a{opacity:1;transform:none}
+  body.menu-open nav.sheet .sheet-links a:nth-child(1){transition-delay:.14s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(2){transition-delay:.20s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(3){transition-delay:.26s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(4){transition-delay:.29s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(5){transition-delay:.34s}
+  .sheet-foot{flex:none;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);
+    opacity:0;transition:opacity .5s var(--ease) .36s}
+  body.menu-open nav.sheet .sheet-foot{opacity:1}
+  .sheet-cta{display:flex;align-items:center;justify-content:center;padding:16px;border-radius:100px;
+    background:#fff;color:#0a0a0a;font-weight:600;font-size:15.5px}
+  .sheet-mail{display:block;margin-top:14px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
+  /* the panel is itself a <nav>, so exclude it */
+  body.menu-open nav:not(.sheet){opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+  @media(max-width:820px){
+    .burger{display:flex}
+    .nav-r,.nav-cta{display:none}
+    nav{justify-content:stretch}
+    .nav-in,nav.scrolled .nav-in{flex-grow:1;gap:0;justify-content:space-between}
+    nav.scrolled .nav-in{padding:9px 16px}
+  }
+  @media(min-width:821px){nav.sheet{display:none}}
+
+  /* ── mobile refinements ── */
+  @media(max-width:820px){
+    /* title was drifting in too slowly on a phone */
+    .hero h1 .ln i{transition:transform .8s var(--ease)}
+    .hero.in h1 .ln:nth-child(1) i{transition-delay:.02s}
+    .hero.in h1 .ln:nth-child(2) i{transition-delay:.10s}
+    /* the module screens sat dead centre of a 100vh sticky, leaving a big gap
+       under the copy. pull them up instead of resizing the sticky, which the
+       horizontal-scroll maths depends on. */
+    /* the band was a full 100vh, so each set of screens left a large empty
+       stretch beneath it before the next module. shorten it and centre the
+       screens inside; sizeHs measures this, so the scroll stays in sync. */
+    .hs-sticky{height:58svh;align-items:center;padding-top:0}
+    .ux-ui{margin-top:24px}
+    /* "Back to projects" is nowrap at a 40px floor, which overflows under 390px */
+    .next .big{white-space:normal;font-size:clamp(30px,9vw,120px);line-height:1.05}
+    .next .row{margin-top:44px}
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html?home">Sree Krishanth</a>
+    <div class="nav-mid">
+      <div class="nav-r"><a href="index.html?home#about">About</a><a href="index.html?home#work">Case Study</a><a href="works.html">Works</a><a href="index.html?home#contact">Contact</a></div>
+      <a class="nav-cta" href="Krishanth_Resume.pdf" download="Krishanth_Resume.pdf">Resume</a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="sheet-veil" id="sheetVeil"></div>
+<nav class="sheet" id="sheet" aria-label="Menu">
+  <div class="sheet-top">
+    <span class="sheet-brand">Sree Krishanth</span>
+    <button class="sheet-x" id="sheetX" type="button" aria-label="Close menu"><i></i><i></i></button>
+  </div>
+  <div class="sheet-links">
+    <a href="index.html?home#about">About</a>
+    <a href="index.html?home#work">Case Study</a>
+    <a href="works.html">Works</a>
+    <a href="index.html?home#contact">Contact</a>
+  </div>
+  <div class="sheet-foot">
+    <a class="sheet-cta" href="Krishanth_Resume.pdf" download="Krishanth_Resume.pdf">Download Resume ↓</a>
+    <span class="sheet-mail">sreekrishanthan93@gmail.com</span>
+  </div>
+</nav>
+
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-bg"><div class="blob b1" data-sp="0.05"></div><div class="blob b2" data-sp="0.07"></div><div class="blob b3" data-sp="0.05"></div></div>
+  <div class="hero-grain"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Case Study · HP</span>
+    <h1><span class="ln"><i>HP Operating</i></span><span class="ln"><i><em>System</em></i></span></h1>
+    <p class="hero-sub">A tablet operating system designed for HP, from first research to the final screens, one calm,
+      considered surface for how people work and play on the device.</p>
+    <div class="hero-meta">
+      <div class="mi"><span>Engagement</span><b>HP</b></div>
+      <div class="mi"><span>Platform</span><b>Tablet OS</b></div>
+      <div class="mi"><span>Role</span><b>UX · UI</b></div>
+      <div class="mi"><span>Year</span><b>2026</b></div>
+    </div>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section class="sec"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Overview</span></div>
+  <p class="lead reveal d1">An operating system, <em>rethought</em> for the HP tablet.</p>
+  <p class="body reveal d2">HP came to me to design an operating system for their tablet, built for college students and
+    working professionals. The device clips onto a keyboard and turns into a laptop in an instant, so the OS had to
+    feel natural in both modes. The catch: the whole system had to run on Google's optimised design system, rebuilt
+    from the ground up with HP's own tokenisation and branding. I took it from research and UX through to the final
+    UI, across dozens of screens and six core modules.</p>
+</div></section>
+
+<!-- 01 THE BEGINNING -->
+<section class="sec"><div class="wrap two" style="--cols:0.82fr 1.18fr">
+  <div class="txt">
+    <div class="chap reveal"><span class="chap-l">How it started</span></div>
+    <p class="lead reveal d1">A brief, and a <em>blank canvas</em>.</p>
+    <p class="body reveal d2">HP's ask was open: design an OS for a tablet that becomes a laptop, aimed at students and
+      working professionals. Two audiences, two modes, one product that had to feel like a single thing whether it
+      was in your hands or sitting on a desk. The one hard constraint was to build everything on Google's design
+      system, yet make it unmistakably HP through custom tokens and branding.</p>
+  </div>
+  <div class="tablet ph reveal d1 no-view" data-ph="os-intro.jpg · concept / moodboard" style="border:none"></div>
+</div></section>
+
+<!-- 02 RESEARCH (scroll darken) -->
+<section class="dark research sec" id="research"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Research</span></div>
+  <p class="lead reveal d1">Understanding how people <em>actually</em> use a tablet.</p>
+  <p class="body reveal d2">I spoke with students to understand what they really need from a tablet, what they use it
+    for, how often they switch modes and what they expect from that switch. Then I sat with a student using the
+    device and watched the real behaviour: how often they rotated between portrait and landscape, which apps they
+    lived in, which features they borrowed from other brands, and how they felt about widgets. Those sessions
+    surfaced the patterns that shaped every module, chiefly that this audience multitasks constantly.</p>
+  <div class="tablet ph reveal d1 no-view" data-ph="os-research.jpg · research board" style="margin-top:40px;aspect-ratio:21/10;border:none"></div>
+</div></section>
+
+<!-- 03 UX -->
+<section class="sec" id="ux"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The UX</span></div>
+  <p class="lead reveal d1">Structure before <em>surface</em>.</p>
+  <p class="body reveal d2">The clearest signal from research was multitasking, so I built the experience around making
+    it effortless. I gave widgets their own dedicated page to the left of the homepage, where students keep their
+    most used, personalised widgets always on. I added a right panel that surfaces recently used and suggested apps.
+    For the mode switch I placed a control in the top navigation, so moving from tablet to laptop is quick and
+    deliberate. And I shaped the camera around how they really use it, scanning and video calling. I pressure tested
+    the flows as wireframes and a prototype before committing.</p>
+  <div class="two" style="margin-top:20px">
+    <div class="tablet ph reveal no-view" data-ph="os-ux-flow.jpg · flow / IA" style="border:1px solid rgba(10,10,10,.06);aspect-ratio:4/3"></div>
+    <div class="tablet ph reveal d1 no-view" data-ph="os-ux-wire.jpg · wireframes" style="border:1px solid rgba(10,10,10,.06);aspect-ratio:4/3"></div>
+  </div>
+</div></section>
+
+<!-- 04 UI -->
+<section class="sec"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The UI</span></div>
+  <p class="lead reveal d1">A calm, confident <em>visual language</em>.</p>
+  <p class="body reveal d2">Although it sits on Google's tokens, the system was built from scratch. I wanted branding
+    that felt simple, minimal and clearly HP, while still feeling at home on Android. The gestures, interactions and
+    overall direction are drawn from the real world, so the product feels tangible in the hand, and in laptop mode it
+    reads as one continuous machine rather than a tablet pretending. I added sound, customised every icon and graphic,
+    and invented a set of shapes specific to the OS.</p>
+  <div class="tablet ph reveal d1 no-view" data-ph="os-ui.jpg · UI style" style="margin-top:40px;aspect-ratio:16/8.5;border:none"></div>
+</div></section>
+
+<!-- MODULES -->
+<section class="sec"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The modules</span></div>
+  <p class="lead reveal d1">Five surfaces that carry the <em>whole</em> experience.</p>
+</div></section>
+
+<!-- M1 Homepage -->
+<section class="sec" style="padding-top:0;padding-bottom:clamp(24px,4vh,50px)"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Module 01</span></div>
+  <p class="lead reveal d1" style="font-size:clamp(28px,3.6vw,48px)">Homepage</p>
+  <div class="ux-ui reveal d2" style="max-width:920px">
+    <div><h4>UX</h4><p>Fully customisable, keep it sparse or pack it dense, whatever suits the student. The moment you land you sense a widget panel to the left and more apps to the right, everything accessible and readable from one surface.</p></div>
+    <div><h4>UI</h4><p>A flexible grid with soft depth and a wallpaper forward layout, so a personal home stays calm however much lives on it.</p></div>
+  </div>
+</div></section>
+<section class="hscroll" id="hs-home">
+  <div class="hs-sticky">
+    <div class="hs-track" id="hs-home-track">
+      <div class="hs-panel"><div class="tablet ph" data-ph="os-home-1.jpg · Home"></div></div>
+      <div class="hs-panel"><div class="tablet ph" data-ph="os-home-2.jpg · Apps"></div></div>
+      <div class="hs-panel"><div class="tablet ph" data-ph="os-home-3.jpg · Search"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- M2 Quick Settings -->
+<section class="sec" style="padding-top:0;padding-bottom:clamp(24px,4vh,50px)"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Module 02</span></div>
+  <p class="lead reveal d1" style="font-size:clamp(28px,3.6vw,48px)">Quick Settings</p>
+  <div class="ux-ui reveal d2" style="max-width:920px">
+    <div><h4>UX</h4><p>The controls students reach for most, brightness, volume, connectivity, one swipe away and ordered by how often they are actually used.</p></div>
+    <div><h4>UI</h4><p>Tactile toggles and sliders with unmistakable states, laid out so the whole panel reads at a glance.</p></div>
+  </div>
+</div></section>
+<section class="hscroll"><div class="hs-sticky"><div class="hs-track">
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-quick-1.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-quick-2.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-quick-3.jpg"></div></div>
+</div></div></section>
+
+<!-- M3 Right panel -->
+<section class="sec" style="padding-top:0;padding-bottom:clamp(24px,4vh,50px)"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Module 03</span></div>
+  <p class="lead reveal d1" style="font-size:clamp(28px,3.6vw,48px)">Right Panel</p>
+  <div class="ux-ui reveal d2" style="max-width:920px">
+    <div><h4>UX</h4><p>A panel on the right that surfaces recently used and suggested apps, so the next thing you need is always a reach away, never buried.</p></div>
+    <div><h4>UI</h4><p>A translucent surface that layers cleanly over any screen and slides in without pulling you out of what you were doing.</p></div>
+  </div>
+</div></section>
+<section class="hscroll"><div class="hs-sticky"><div class="hs-track">
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-right-1.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-right-2.jpg"></div></div>
+</div></div></section>
+
+<!-- M4 Multitasking -->
+<section class="sec" style="padding-top:0;padding-bottom:clamp(24px,4vh,50px)"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Module 04</span></div>
+  <p class="lead reveal d1" style="font-size:clamp(28px,3.6vw,48px)">Multitasking</p>
+  <div class="ux-ui reveal d2" style="max-width:920px">
+    <div><h4>UX</h4><p>The behaviour students do most, made effortless. Split views, floating windows and fast switching, so the tablet works like a full workstation.</p></div>
+    <div><h4>UI</h4><p>Clear window chrome and natural gestures for resizing and snapping, so arranging two or three things at once feels obvious.</p></div>
+  </div>
+</div></section>
+<section class="hscroll"><div class="hs-sticky"><div class="hs-track">
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-multitask-1.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-multitask-2.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-multitask-3.jpg"></div></div>
+</div></div></section>
+
+<!-- M5 Camera -->
+<section class="sec" style="padding-top:0;padding-bottom:clamp(24px,4vh,50px)"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Module 05</span></div>
+  <p class="lead reveal d1" style="font-size:clamp(28px,3.6vw,48px)">Camera</p>
+  <div class="ux-ui reveal d2" style="max-width:920px">
+    <div><h4>UX</h4><p>Designed around how this audience actually uses a camera, built to be scanning friendly and video call friendly first.</p></div>
+    <div><h4>UI</h4><p>A viewfinder first interface that stays out of the shot until you need it, with modes a single swipe away.</p></div>
+  </div>
+</div></section>
+<section class="hscroll"><div class="hs-sticky"><div class="hs-track">
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-camera-1.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-camera-2.jpg"></div></div>
+  <div class="hs-panel"><div class="tablet ph" data-ph="os-camera-3.jpg"></div></div>
+</div></div></section>
+
+<!-- NEXT -->
+<footer class="next"><div class="wrap">
+  <span class="eyebrow reveal">More work</span>
+  <a class="big reveal d1" href="index.html?home#work">Back to case studies <span class="ar">→</span></a>
+  <div class="row">
+    <span>© 2026 Sree Krishanth · Product Designer &amp; Maker</span>
+    <span><a href="index.html?home">Portfolio</a> · Chennai, India</span>
+  </div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+  let lenis=null;
+  if(window.Lenis){lenis=new Lenis({lerp:.09,smoothWheel:true});function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);}
+
+  const cursor=document.getElementById('cursor');
+  let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy,mx=0,my=0,tmx=0,tmy=0,sc=0;
+  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;tmx=(e.clientX/innerWidth-.5);tmy=(e.clientY/innerHeight-.5);
+    const onNav=e.target&&e.target.closest&&e.target.closest('nav');
+    if(!onNav)cursor.classList.add('on');else cursor.classList.remove('on');});
+  addEventListener('scroll',()=>{sc=(lenis?lenis.scroll:scrollY)||scrollY;});
+  document.querySelectorAll('a').forEach(el=>{
+    el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
+    el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));});
+
+  const blobs=[...document.querySelectorAll('.blob')];
+  const researchEl=document.getElementById('research'),uxEl=document.getElementById('ux');
+  const hsList=[...document.querySelectorAll('.hscroll')].map(sec=>({sec,track:sec.querySelector('.hs-track'),sticky:sec.querySelector('.hs-sticky')}));
+  /* drive the scroll length off the sticky band's real height, not the viewport,
+     so the band can be shorter on mobile without the two going out of sync */
+  const bandH=h=>(h.sticky?h.sticky.offsetHeight:innerHeight);
+  function sizeHs(){hsList.forEach(h=>{const dist=h.track.scrollWidth-innerWidth;h.sec.style.height=(Math.max(0,dist)+bandH(h))+'px';});}
+  sizeHs();addEventListener('resize',sizeHs);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sizeHs);
+  function frame(){cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;
+    cursor.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%)';
+    mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
+    blobs.forEach(b=>{const sp=+b.dataset.sp;b.style.transform='translate('+(mx*90*sp*14).toFixed(1)+'px,'+((my*90*sp*14)+sc*sp*.5).toFixed(1)+'px)';});
+    if(researchEl&&uxEl){const vh=innerHeight;
+      const ramp=el=>{let x=(vh*.82-el.getBoundingClientRect().top)/(vh*.5);x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+      const dark=ramp(researchEl)*(1-ramp(uxEl));
+      const v=Math.round(255+(13-255)*dark);document.body.style.backgroundColor='rgb('+v+','+v+','+v+')';
+      document.documentElement.style.backgroundColor='rgb('+v+','+v+','+v+')';}
+    hsList.forEach(h=>{const r=h.sec.getBoundingClientRect();
+      if(r.bottom<0||r.top>innerHeight)return;
+      const total=h.sec.offsetHeight-bandH(h);
+      let p=total>0?(-r.top)/total:0;p=p<0?0:p>1?1:p;
+      const maxX=Math.max(0,h.track.scrollWidth-innerWidth);
+      h.track.style.transform='translate3d('+(-p*maxX).toFixed(1)+'px,0,0)';});
+    requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+
+  /* fill tablet placeholders from filename */
+  document.querySelectorAll('.tablet.ph').forEach(el=>{
+    const label=el.getAttribute('data-ph')||'';const file=(label.split('·')[0]||label).trim();
+    if(/\.(png|jpe?g|webp|gif)$/i.test(file)){
+      const img=document.createElement('img');img.alt='';
+      img.onload=()=>{el.classList.remove('ph');};img.onerror=()=>img.remove();
+      img.src=file;el.insertBefore(img,el.firstChild);
+    }
+  });
+
+  /* reveals */
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.16});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  setTimeout(()=>document.getElementById('hero').classList.add('in'),40);
+
+  const nav=document.getElementById('nav');
+  function onScroll(y){nav.classList.toggle('scrolled',y>60);}
+  if(lenis)lenis.on('scroll',e=>onScroll(e.scroll||0));
+  addEventListener('scroll',()=>onScroll(scrollY));onScroll(0);
+
+  /* mobile bottom sheet */
+  (function(){
+    var burger=document.getElementById('burger'),sheet=document.getElementById('sheet'),
+        veil=document.getElementById('sheetVeil');
+    if(!burger)return;
+    function close(){if(!document.body.classList.contains('menu-open'))return;
+      document.body.classList.remove('menu-open');burger.setAttribute('aria-expanded','false');
+      if(typeof lenis!=='undefined'&&lenis)lenis.start();}
+    function open(){document.body.classList.add('menu-open');burger.setAttribute('aria-expanded','true');
+      if(typeof lenis!=='undefined'&&lenis)lenis.stop();}
+    burger.addEventListener('click',function(){document.body.classList.contains('menu-open')?close():open();});
+    var sx=document.getElementById('sheetX');if(sx)sx.addEventListener('click',close);
+    sheet.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setTimeout(close,10);});});
+    addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    addEventListener('resize',function(){if(innerWidth>820)close();});
+  })();
+</script>
+</body>
+</html>

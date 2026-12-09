@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agilus · Case Study · Sree Krishanth</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="A healthcare mobile app for Agilus: booking diagnostics, choosing packages and getting results, made simple.">
+<meta name="author" content="Sree Krishanth">
+<link rel="canonical" href="https://sreekrishanth.in/agilus.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sree Krishanth">
+<meta property="og:title" content="Agilus · Case Study · Sree Krishanth">
+<meta property="og:description" content="A healthcare mobile app for Agilus: booking diagnostics, choosing packages and getting results, made simple.">
+<meta property="og:url" content="https://sreekrishanth.in/agilus.html">
+<meta property="og:image" content="https://sreekrishanth.in/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agilus · Case Study · Sree Krishanth">
+<meta name="twitter:description" content="A healthcare mobile app for Agilus: booking diagnostics, choosing packages and getting results, made simple.">
+<meta name="twitter:image" content="https://sreekrishanth.in/share-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#ffffff;--ink:#0d0d12;--muted:#6c6c7a;--line:rgba(13,13,18,.1);
+    --violet:#723EC3;--teal:#12BFA6;--coral:#FF5A7E;--sky:#3AA0FF;--amber:#FFB020;
+    --brand:#1479FF;
+    --hc:#723EC3;--hc-soft:color-mix(in srgb,var(--hc) 12%,#fff);
+    --ease:cubic-bezier(.19,1,.22,1);
+  }
+  html{scrollbar-gutter:stable}
+  body{font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+  em{font-family:'Playfair Display',serif;font-style:italic;font-weight:400}
+
+  /* cursor */
+  .cursor{position:fixed;top:0;left:0;width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;
+    mix-blend-mode:difference;pointer-events:none;z-index:500;transform:translate(-50%,-50%);
+    transition:width .3s var(--ease),height .3s var(--ease),opacity .3s;opacity:0}
+  .cursor.on{opacity:1}
+  .cursor.big{width:64px;height:64px;background:#fff}
+  @media(hover:none){.cursor{display:none}}
+
+  /* loader */
+  .intro{position:fixed;inset:0;z-index:600;display:grid;place-items:center;
+    background:linear-gradient(120deg,var(--violet),var(--coral) 55%,var(--amber));
+    animation:introUp 1s var(--ease) .85s forwards}
+  .intro span{font-weight:800;font-size:clamp(40px,9vw,120px);letter-spacing:-.04em;color:#fff;
+    opacity:0;transform:translateY(18px);animation:introWord .8s var(--ease) .1s forwards}
+  @keyframes introWord{to{opacity:1;transform:none}}
+  @keyframes introUp{to{transform:translateY(-102%)}}
+
+  /* nav */
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:center;padding:22px 30px;
+    opacity:0;transform:translateY(-8px);
+    transition:opacity .6s var(--ease) .1s,transform .6s var(--ease) .1s,padding .5s var(--ease)}
+  body.revealed nav{opacity:1;transform:none}
+  nav.scrolled{padding:14px 20px}
+  .nav-in{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;
+    gap:0;padding:0;border-radius:100px;border:1px solid transparent;background:transparent;
+    box-shadow:0 0 0 rgba(13,13,18,0);
+    transition:flex-grow .55s var(--ease),gap .5s var(--ease),padding .5s var(--ease),
+      background .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease)}
+  nav.scrolled .nav-in{flex-grow:0;gap:48px;padding:8px 10px 8px 24px;background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    border-color:var(--line);box-shadow:0 5px 18px rgba(13,13,18,.05)}
+  .brand{font-weight:700;font-size:15px;white-space:nowrap}
+  .nav-mid{display:flex;align-items:center;gap:8px}
+  .nav-r{display:flex;gap:24px;font-size:14px;font-weight:500}
+  .nav-r a{position:relative;opacity:.72;transition:opacity .3s}.nav-r a:hover{opacity:1}
+  .nav-r a::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--hc);
+    transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+  .nav-r a:hover::after{transform:scaleX(1)}
+  .nav-cta{position:relative;z-index:0;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;
+    max-width:0;opacity:0;padding:0;border-radius:100px;font-size:13.5px;font-weight:600;color:#fff;
+    background:var(--ink);transition:max-width .5s var(--ease),opacity .4s var(--ease),padding .5s var(--ease)}
+  nav.scrolled .nav-cta{max-width:160px;opacity:1;margin-left:16px;padding:9px 19px}
+  .nav-cta:hover{background:var(--hc)}
+  @media(max-width:720px){.nav-r{display:none}}
+
+  /* hero */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 60px}
+  .hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+  .b1{width:46vw;height:46vw;left:-8vw;top:-6vw;background:radial-gradient(circle at 30% 30%,var(--violet),transparent 70%)}
+  .b2{width:44vw;height:44vw;right:-10vw;top:8vw;background:radial-gradient(circle at 60% 40%,var(--coral),transparent 70%)}
+  .b3{width:40vw;height:40vw;left:26vw;bottom:-14vw;background:radial-gradient(circle at 50% 50%,var(--teal),transparent 70%)}
+  /* product mockups + component demos keep the real Agilus brand blue */
+  .phone,.rcard,.comp-row{--hc:var(--brand)}
+  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;width:100%}
+  .eyebrow{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.65}
+  .hero h1{font-weight:800;font-size:clamp(44px,7vw,104px);line-height:.98;letter-spacing:-.04em;margin:18px 0 20px}
+  .hero h1 em{color:var(--hc)}
+  .hero-sub{font-size:clamp(16px,1.5vw,20px);color:var(--muted);max-width:44ch}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px);margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+  .mi span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .mi b{font-size:15.5px;font-weight:600}
+  @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-phone{display:none}}
+
+  /* phone */
+  .hero-phone{position:relative;justify-self:center;will-change:transform}
+  .phone{width:min(300px,74vw);aspect-ratio:9/19.5;border-radius:36px;background:#0d0d12;padding:5px;
+    box-shadow:0 40px 90px -30px rgba(13,13,18,.4);position:relative}
+  .phone::after{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:26%;height:15px;background:#0d0d12;border-radius:0 0 12px 12px;z-index:3}
+  .screen{width:100%;height:100%;border-radius:31px;overflow:hidden;position:relative;background:var(--hc-soft);display:flex;flex-direction:column}
+  .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+  /* CSS app mockup */
+  .app{flex:1;display:flex;flex-direction:column;padding:34px 16px 16px;gap:12px;color:var(--ink)}
+  .app-top{display:flex;align-items:center;justify-content:space-between}
+  .app-top b{font-size:15px}
+  .app-dot{width:30px;height:30px;border-radius:50%;background:var(--hc)}
+  .app-search{background:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--muted);box-shadow:0 4px 14px rgba(13,13,18,.06)}
+  .app-chips{display:flex;gap:7px;flex-wrap:wrap}
+  .app-chips i{font-style:normal;font-size:11px;padding:6px 11px;border-radius:100px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(13,13,18,.05)}
+  .app-chips i.on{background:var(--hc);color:#fff}
+  .app-card{background:#fff;border-radius:16px;padding:13px;box-shadow:0 8px 22px rgba(13,13,18,.08);display:flex;flex-direction:column;gap:8px}
+  .app-card .r{display:flex;align-items:center;justify-content:space-between}
+  .app-card .t{font-size:13px;font-weight:600}
+  .app-card .s{font-size:11px;color:var(--muted)}
+  .app-card .pill{font-size:11px;font-weight:600;color:#fff;background:var(--hc);padding:6px 12px;border-radius:100px}
+  .app-bars{display:flex;align-items:flex-end;gap:6px;height:44px}
+  .app-bars b{flex:1;border-radius:6px 6px 0 0;background:var(--hc);opacity:.85}
+  .app-cta{margin-top:auto;background:var(--hc);color:#fff;text-align:center;padding:13px;border-radius:14px;font-size:13px;font-weight:600}
+
+  /* sections */
+  .sec{padding:clamp(90px,13vh,160px) 0}
+  .chap{margin-bottom:22px}
+  .chap-l{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--hc);
+    display:inline-flex;align-items:center;gap:12px}
+  .chap-l::before{content:"";width:34px;height:1px;background:var(--hc)}
+  .lead{font-weight:800;font-size:clamp(30px,4.6vw,64px);line-height:1.1;letter-spacing:-.03em;max-width:20ch}
+  .lead em{color:var(--hc)}
+  .body{font-size:clamp(16px,1.4vw,19px);color:var(--muted);max-width:56ch;margin-top:22px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
+  @media(max-width:900px){.two{grid-template-columns:1fr;gap:34px}}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+  /* broken journey */
+  .broken{background:var(--ink);color:#fff;border-radius:30px;padding:clamp(30px,5vw,64px);margin-top:44px}
+  .broken .lead{color:#fff;max-width:24ch}
+  .broken .lead em{color:var(--coral)}
+  .stage-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+  @media(max-width:820px){.stage-row{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.stage-row{grid-template-columns:1fr}}
+  .stage{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px;
+    cursor:pointer;transition:background .4s var(--ease),transform .4s var(--ease),border-color .4s var(--ease)}
+  .stage:hover,.stage.on{background:rgba(255,255,255,.1);transform:translateY(-4px);border-color:var(--hc)}
+  .stage .n{font-family:'Geist Mono',monospace;font-size:12px;color:var(--hc)}
+  .stage h4{font-size:17px;margin:12px 0 6px}
+  .stage .pain{font-size:13px;color:rgba(255,255,255,.55);line-height:1.5}
+  .stage .fix{font-size:13px;color:#fff;line-height:1.5;max-height:0;overflow:hidden;opacity:0;
+    transition:max-height .5s var(--ease),opacity .4s var(--ease),margin .4s var(--ease)}
+  .stage.on .fix{max-height:180px;opacity:1;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+  .stage .fix b{color:var(--teal)}
+
+  /* flow stepper */
+  .flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+  .step{flex:1;min-width:150px;background:var(--hc-soft);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;
+    position:relative;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+  .step:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(13,13,18,.1)}
+  .step .n{width:30px;height:30px;border-radius:50%;background:var(--hc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .step h5{font-size:15px;margin:14px 0 6px}
+  .step p{font-size:13px;color:var(--muted);line-height:1.5}
+
+  /* style guide showcase */
+  .guide{background:#fff;border:1px solid var(--line);border-radius:30px;padding:clamp(26px,4vw,52px);margin-top:44px;
+    display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(24px,3.4vw,44px);box-shadow:0 30px 70px -40px rgba(13,13,18,.25)}
+  .guide-col{grid-column:span 6}
+  @media(max-width:820px){.guide-col{grid-column:span 12}}
+  .guide h4{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .ramp{display:flex;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(13,13,18,.08)}
+  .ramp i{flex:1;height:58px}
+  .acc-row{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+  .acc{display:flex;flex-direction:column;gap:7px;align-items:center;font-size:11px;color:var(--muted)}
+  .acc b{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 16px rgba(13,13,18,.12)}
+  .type-row{display:flex;flex-direction:column;gap:0}
+  .type-row div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:14px 0}
+  .type-row div:last-child{border-bottom:none}
+  .type-row .lbl{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap}
+  .comp-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .g-btn{background:var(--hc);color:#fff;padding:12px 22px;border-radius:100px;font-size:14px;font-weight:600}
+  .g-btn.sec{background:var(--hc-soft);color:var(--hc)}
+  .g-btn.ghost{background:transparent;color:var(--hc);border:1.5px solid var(--hc)}
+  .g-chip{font-size:13px;padding:8px 15px;border-radius:100px;background:var(--hc-soft);color:var(--hc);font-weight:600}
+  .g-tog{width:52px;height:30px;border-radius:100px;background:var(--hc);position:relative}
+  .g-tog::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+  .g-input{flex:1;min-width:150px;background:#fff;border:1.5px solid var(--hc);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink);font-family:inherit}
+  .g-prog{flex:1;min-width:150px;height:8px;border-radius:100px;background:var(--hc-soft);overflow:hidden}
+  .g-prog b{display:block;height:100%;width:68%;background:var(--hc);border-radius:100px}
+
+  /* feature phones scroll */
+  .feat{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:center;padding:clamp(50px,8vh,110px) 0}
+  .feat.rev{grid-template-columns:1.1fr .9fr}
+  .feat.rev .feat-txt{order:2}
+  @media(max-width:900px){.feat,.feat.rev{grid-template-columns:1fr}.feat.rev .feat-txt{order:0}}
+  .feat-txt h3{font-size:clamp(24px,3vw,38px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+  .feat-txt h3 em{color:var(--hc)}
+  .feat-txt p{color:var(--muted);font-size:16px;max-width:46ch}
+  .feat-ph{justify-self:center}
+  [data-float]{will-change:transform;backface-visibility:hidden}
+  .tag{display:inline-block;font-family:'Geist Mono',monospace;font-size:12px;color:var(--hc);margin-bottom:16px}
+
+  /* reel — infinite loop of screens */
+  .reel{position:relative;overflow:hidden;padding:10px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .reel-track{display:flex;gap:16px;width:max-content;animation:reelMove 24s linear infinite}
+  .reel:hover .reel-track{animation-play-state:paused}
+  @keyframes reelMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  .rcard{width:250px;aspect-ratio:9/19.4;border-radius:26px;overflow:hidden;flex:0 0 auto;position:relative;
+    background:var(--hc-soft);border:1px solid rgba(13,13,18,.03);display:flex;flex-direction:column}
+  .rcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+  .rcard .app{padding:22px 12px 14px;gap:8px}
+  .rcard .app-top b{font-size:13px}
+  .rcard .app-dot{width:24px;height:24px}
+  .rcard .app-cta{padding:11px;font-size:12px}
+
+  /* outcome */
+  .out{background:var(--ink);color:#fff;border-radius:30px;padding:clamp(36px,6vw,80px);margin-top:44px;text-align:center}
+  .out .lead{color:#fff;max-width:none;margin:0 auto}
+  .out .lead em{color:var(--amber)}
+  .out p{color:rgba(255,255,255,.6);max-width:52ch;margin:20px auto 0;font-size:16px}
+
+  /* footer */
+  .next{padding:clamp(70px,11vh,130px) 0 56px}
+  .next .eyebrow{color:var(--muted)}
+  .next .big{display:block;white-space:nowrap;font-weight:800;font-size:clamp(28px,4.6vw,64px);letter-spacing:-.03em;line-height:1;
+    margin-top:14px;text-transform:uppercase;transition:color .4s var(--ease)}
+  .next .big:hover{color:var(--hc)}
+  .next .big .ar{font-weight:400;margin-left:.08em}
+  .next .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+  /* ── mobile menu: hamburger + full screen panel ── */
+  .burger{display:none;position:relative;z-index:2;width:44px;height:44px;margin:-11px -11px -11px 0;
+    align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:inherit}
+  .burger i{position:absolute;left:12px;width:20px;height:2px;background:currentColor;border-radius:2px;
+    transition:transform .45s var(--ease),opacity .25s var(--ease)}
+  .burger i:nth-child(1){transform:translateY(-5px)}
+  .burger i:nth-child(3){transform:translateY(5px)}
+  .sheet-veil{display:none}
+
+  /* it is a <nav>, so every fixed top-bar rule has to be undone here */
+  nav.sheet{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;justify-content:flex-start;
+    background:#0a0a0a;color:#fff;overflow-y:auto;opacity:1;
+    padding:22px 22px calc(26px + env(safe-area-inset-bottom));
+    transform:translateY(100%);will-change:transform;
+    /* visibility cannot be undone by a stray transform rule, so the panel can never
+       cover the page unless body.menu-open is actually set */
+    visibility:hidden;pointer-events:none;
+    transition:transform .6s var(--ease),visibility 0s linear .6s}
+  body.menu-open nav.sheet{transform:none;visibility:visible;pointer-events:auto;
+    transition:transform .6s var(--ease),visibility 0s}
+  .sheet-top{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px}
+  .sheet-brand{font-weight:700;font-size:16px;letter-spacing:-.01em;color:#fff}
+  .sheet-x{position:relative;width:44px;height:44px;margin-right:-11px;background:none;border:0;
+    cursor:pointer;color:#fff}
+  .sheet-x i{position:absolute;left:12px;top:21px;width:20px;height:2px;background:currentColor;border-radius:2px}
+  .sheet-x i:nth-child(1){transform:rotate(45deg)}
+  .sheet-x i:nth-child(2){transform:rotate(-45deg)}
+  .sheet-links{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .sheet-links a{display:block;padding:22px 0;color:#fff;font-weight:700;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:clamp(30px,9vw,46px);line-height:1.06;letter-spacing:-.03em;
+    opacity:0;transform:translateY(20px);
+    transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  .sheet-links a:last-child{border-bottom:0}
+  body.menu-open nav.sheet .sheet-links a{opacity:1;transform:none}
+  body.menu-open nav.sheet .sheet-links a:nth-child(1){transition-delay:.14s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(2){transition-delay:.20s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(3){transition-delay:.26s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(4){transition-delay:.29s}
+  body.menu-open nav.sheet .sheet-links a:nth-child(5){transition-delay:.34s}
+  .sheet-foot{flex:none;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);
+    opacity:0;transition:opacity .5s var(--ease) .36s}
+  body.menu-open nav.sheet .sheet-foot{opacity:1}
+  .sheet-cta{display:flex;align-items:center;justify-content:center;padding:16px;border-radius:100px;
+    background:#fff;color:#0a0a0a;font-weight:600;font-size:15.5px}
+  .sheet-mail{display:block;margin-top:14px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
+  /* the panel is itself a <nav>, so exclude it */
+  body.menu-open nav:not(.sheet){opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+  @media(max-width:820px){
+    .burger{display:flex}
+    .nav-r,.nav-cta{display:none}
+    nav{justify-content:stretch}
+    .nav-in,nav.scrolled .nav-in{flex-grow:1;gap:0;justify-content:space-between}
+    nav.scrolled .nav-in{padding:9px 16px}
+  }
+  @media(min-width:821px){nav.sheet{display:none}}
+
+  /* ── mobile refinements ── */
+  @media(max-width:820px){
+    .next .big{white-space:normal;font-size:clamp(24px,6.4vw,64px);line-height:1.05}
+    .next .row{margin-top:44px}
+  }
+</style>
+</head>
+<body class="loading">
+<div class="cursor" id="cursor"></div>
+<div class="intro"><span>Agilus</span></div>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html?home">Sree Krishanth</a>
+    <div class="nav-mid">
+      <div class="nav-r"><a href="index.html?home#about">About</a><a href="index.html?home#work">Case Study</a><a href="works.html">Works</a><a href="index.html?home#contact">Contact</a></div>
+      <a class="nav-cta" href="Krishanth_Resume.pdf" download="Krishanth_Resume.pdf">Resume</a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="sheet-veil" id="sheetVeil"></div>
+<nav class="sheet" id="sheet" aria-label="Menu">
+  <div class="sheet-top">
+    <span class="sheet-brand">Sree Krishanth</span>
+    <button class="sheet-x" id="sheetX" type="button" aria-label="Close menu"><i></i><i></i></button>
+  </div>
+  <div class="sheet-links">
+    <a href="index.html?home#about">About</a>
+    <a href="index.html?home#work">Case Study</a>
+    <a href="works.html">Works</a>
+    <a href="index.html?home#contact">Contact</a>
+  </div>
+  <div class="sheet-foot">
+    <a class="sheet-cta" href="Krishanth_Resume.pdf" download="Krishanth_Resume.pdf">Download Resume ↓</a>
+    <span class="sheet-mail">sreekrishanthan93@gmail.com</span>
+  </div>
+</nav>
+
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-bg"><div class="blob b1" data-sp="0.05"></div><div class="blob b2" data-sp="0.07"></div><div class="blob b3" data-sp="0.05"></div></div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">Case Study · Agilus · Healthcare</span>
+      <h1>Diagnostics,<br><em>reimagined</em><br>for your phone.</h1>
+      <p class="hero-sub">A medical testing and lab booking app for Agilus, rebuilt end to end so booking a test feels
+        as easy as ordering anything else you love.</p>
+      <div class="hero-meta">
+        <div class="mi"><span>Engagement</span><b>Agilus</b></div>
+        <div class="mi"><span>Platform</span><b>iOS &amp; Android</b></div>
+        <div class="mi"><span>Role</span><b>UX · UI</b></div>
+        <div class="mi"><span>Year</span><b>2025</b></div>
+      </div>
+    </div>
+    <div class="hero-phone" id="heroPhone">
+      <div class="phone"><div class="screen"><img class="ph" data-img="agilus-hero.jpg" alt="Agilus app home screen" decoding="async">
+        <div class="app">
+          <div class="app-top"><b>Good morning, Krish</b><div class="app-dot"></div></div>
+          <div class="app-search">Search tests, packages, symptoms</div>
+          <div class="app-chips"><i class="on">Popular</i><i>Full body</i><i>Diabetes</i><i>Thyroid</i></div>
+          <div class="app-card"><div class="r"><div><div class="t">Complete Blood Count</div><div class="s">Results in 6 hrs · Home visit</div></div></div>
+            <div class="r"><div class="s">₹ 349</div><div class="pill">Book</div></div></div>
+          <div class="app-card"><div class="r"><div><div class="t">Full Body Checkup</div><div class="s">88 parameters · Fasting</div></div></div>
+            <div class="r"><div class="s">₹ 1,299</div><div class="pill">Book</div></div></div>
+          <div class="app-cta">Book a home visit</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section class="sec"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Overview</span></div>
+  <p class="lead reveal d1">Booking a medical test, <em>finally</em> simple.</p>
+  <p class="body reveal d2">Agilus is a diagnostics brand, people book lab tests, schedule a technician to collect
+    samples from home, and get their reports. The old experience made all of that harder than it needed to be. I was
+    brought in to rethink the whole journey for mobile, from finding the right test to reading the result, and to give
+    it a warm, colourful identity that still feels safe and clinical where it matters.</p>
+</div></section>
+
+<!-- PROBLEM -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The problem</span></div>
+  <p class="lead reveal d1">The whole journey was <em>broken</em>.</p>
+  <p class="body reveal d2">Nothing was catastrophic on its own, but every step leaked people. Together, four
+    stages turned a simple health task into a chore. Tap a stage to see how I fixed it.</p>
+  <div class="broken reveal d2">
+    <div class="stage-row">
+      <div class="stage" data-stage><div class="n">01</div><h4>Discovery</h4>
+        <div class="pain">Hundreds of tests with clinical names. People couldn't tell what they actually needed.</div>
+        <div class="fix">Symptom and goal based search, popular packages up front, plain language names. <b>Find the right test in seconds.</b></div></div>
+      <div class="stage" data-stage><div class="n">02</div><h4>Booking</h4>
+        <div class="pain">Long forms, unclear prep, no idea when a slot was free. Drop off was highest here.</div>
+        <div class="fix">A three tap flow with clear prep, live slots and transparent pricing. <b>Booking under a minute.</b></div></div>
+      <div class="stage" data-stage><div class="n">03</div><h4>Collection</h4>
+        <div class="pain">No simple way to get a technician home. Calls, confusion and no live status.</div>
+        <div class="fix">Schedule a home visit, track the phlebotomist live, reschedule in a tap. <b>Care that comes to you.</b></div></div>
+      <div class="stage" data-stage><div class="n">04</div><h4>Reports</h4>
+        <div class="pain">Reports arrived late, as raw PDFs full of numbers nobody could read.</div>
+        <div class="fix">Instant alerts, plain summaries, trends over time and easy sharing with a doctor. <b>Results you understand.</b></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- RESEARCH / UX -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The UX</span></div>
+  <p class="lead reveal d1">Rebuilt around the <em>person</em>, not the lab.</p>
+  <p class="body reveal d2">I mapped the real journey people take, from noticing a symptom to acting on a result, and
+    rebuilt the information architecture around it. Every stage got one clear job and one obvious next step, tested as
+    flows and a clickable prototype before a single pixel of UI.</p>
+  <div class="flow reveal d2">
+    <div class="step"><div class="n">1</div><h5>Discover</h5><p>Search by symptom, goal or name. Curated packages remove the guesswork.</p></div>
+    <div class="step"><div class="n">2</div><h5>Book</h5><p>Pick a test, see prep and price, choose a live slot in three taps.</p></div>
+    <div class="step"><div class="n">3</div><h5>Collect</h5><p>A technician comes home. Track them live and reschedule freely.</p></div>
+    <div class="step"><div class="n">4</div><h5>Report</h5><p>Get a plain summary, see trends, share with a doctor instantly.</p></div>
+  </div>
+</div></section>
+
+<!-- UI + PLAYGROUND -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">The UI</span></div>
+  <p class="lead reveal d1">Colourful, warm, still <em>trustworthy</em>.</p>
+  <p class="body reveal d2">Healthcare apps feel cold. Agilus feels human, a confident royal blue, big rounded shapes
+    and friendly type, balanced with the clarity a medical product needs. One royal blue accent leads, backed by warm
+    supporting colours and a consistent, rounded component set.</p>
+  <div class="guide reveal d2">
+    <div class="guide-col">
+      <h4>Primary · Royal Blue</h4>
+      <div class="ramp"><i style="background:#041833"></i><i style="background:#0C4999"></i><i style="background:#1061CC"></i><i style="background:#1479FF"></i><i style="background:#72AFFF"></i><i style="background:#D0E4FF"></i></div>
+      <h4 style="margin-top:26px">Supporting palette</h4>
+      <div class="acc-row">
+        <div class="acc"><b style="background:#1479FF"></b>Blue</div>
+        <div class="acc"><b style="background:#F58B27"></b>Orange</div>
+        <div class="acc"><b style="background:#00A507"></b>Green</div>
+        <div class="acc"><b style="background:#DF1317"></b>Red</div>
+        <div class="acc"><b style="background:#041833"></b>Ink</div>
+      </div>
+    </div>
+    <div class="guide-col">
+      <h4>Type scale · Geist</h4>
+      <div class="type-row">
+        <div><span style="font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em">Display</span><span class="lbl">32 · 800</span></div>
+        <div><span style="font-size:20px;font-weight:700">Heading</span><span class="lbl">22 · 700</span></div>
+        <div><span style="font-size:15px;color:var(--muted)">Body copy for reading</span><span class="lbl">16 · 400</span></div>
+        <div><span style="font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Label</span><span class="lbl">12 · 600</span></div>
+      </div>
+    </div>
+    <div class="guide-col" style="grid-column:span 12">
+      <h4>Components</h4>
+      <div class="comp-row">
+        <span class="g-btn">Book now</span>
+        <span class="g-btn sec">Reschedule</span>
+        <span class="g-btn ghost">Cancel</span>
+        <span class="g-chip">Home visit</span>
+        <span class="g-chip">6 hr report</span>
+        <div class="g-tog"></div>
+        <input class="g-input" value="Search tests" readonly>
+        <div class="g-prog"><b></b></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- FEATURES / animated phones -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="chap reveal"><span class="chap-l">Key screens</span></div>
+  <p class="lead reveal d1">Four moments, <em>redesigned</em>.</p>
+
+  <div class="feat">
+    <div class="feat-txt reveal"><div class="tag">01 · DISCOVERY</div>
+      <h3>Find care by your <em>symptoms</em></h3>
+      <p>Start from how you feel. Search a doctor or speciality, or tap a symptom like fever or cough, and Agilus
+        points you to the right care nearby, from one clean home.</p></div>
+    <div class="feat-ph reveal d1">
+      <div class="phone" data-float><div class="screen"><img class="ph" data-img="agilus-discovery.jpg" alt="Finding diagnostic care by symptom" loading="lazy" decoding="async">
+        <div class="app"><div class="app-top"><b>Velachery · 600117</b><div class="app-dot"></div></div>
+          <div class="app-search">Search doctors or speciality</div>
+          <div class="app-chips"><i class="on">Orthopedist</i><i>Dermatologist</i></div>
+          <div class="app-card"><div class="t">Find a doctor by symptom</div><div class="s">Consult in one click · from ₹199</div></div>
+          <div class="app-chips"><i>Headache</i><i>Cough</i><i>Fever</i></div>
+          <div class="app-cta">Explore specialities</div></div>
+      </div></div></div>
+  </div>
+
+  <div class="feat rev">
+    <div class="feat-txt reveal"><div class="tag">02 · TESTS</div>
+      <h3>Test packages, made <em>clear</em></h3>
+      <p>Every package spells out what is included, the sample, the prep and the report time, with transparent
+        pricing and live offers, so people know exactly what they are booking.</p></div>
+    <div class="feat-ph reveal d1">
+      <div class="phone" data-float><div class="screen"><img class="ph" data-img="agilus-package.png" alt="Choosing a test package" loading="lazy" decoding="async">
+        <div class="app"><div class="app-top"><b>Package details</b></div>
+          <div class="app-card"><div class="t">Diabetes &amp; Lipid Profile</div><div class="s">11 parameters · Report in 6 hrs</div></div>
+          <div class="app-card"><div class="r"><div class="t">₹3,999</div><div class="pill">50% off</div></div><div class="s">Lab visit · Fasting required</div></div>
+          <div class="app-chips"><i class="on">About</i><i>Tests</i><i>FAQs</i></div>
+          <div class="app-cta">Add to cart</div></div>
+      </div></div></div>
+  </div>
+
+  <div class="feat">
+    <div class="feat-txt reveal"><div class="tag">03 · CONSULT</div>
+      <h3>See a doctor, <em>your</em> way</h3>
+      <p>Browse doctors near you with experience, ratings and fees up front, then book a clinic visit or a video
+        consultation in a single tap.</p></div>
+    <div class="feat-ph reveal d1">
+      <div class="phone" data-float><div class="screen"><img class="ph" data-img="agilus-consult.jpg" alt="Booking a doctor consultation" loading="lazy" decoding="async">
+        <div class="app"><div class="app-top"><b>Doctors near you</b><div class="app-dot"></div></div>
+          <div class="app-chips"><i class="on">All</i><i>Clinic</i><i>Video</i></div>
+          <div class="app-card"><div class="r"><div class="t">Dr. Partha Dutta Roy</div><div class="s">4.4★</div></div><div class="s">General Physician · 22 yrs · ₹1,000</div></div>
+          <div class="app-card"><div class="r"><div class="pill">Clinic visit</div><div class="pill">Video</div></div></div>
+          <div class="app-cta">Book consultation</div></div>
+      </div></div></div>
+  </div>
+
+  <div class="feat rev">
+    <div class="feat-txt reveal"><div class="tag">04 · BOOKING</div>
+      <h3>Pick a slot in <em>seconds</em></h3>
+      <p>A clear three step checkout with live morning, afternoon and evening slots, and fasting reminders baked in,
+        so scheduling never blocks the booking.</p></div>
+    <div class="feat-ph reveal d1">
+      <div class="phone" data-float><div class="screen"><img class="ph" data-img="agilus-slot.png" alt="Picking an appointment slot" loading="lazy" decoding="async">
+        <div class="app"><div class="app-top"><b>Select date &amp; time</b></div>
+          <div class="app-chips"><i class="on">Sat 10</i><i>Sun 11</i><i>Mon 12</i></div>
+          <div class="app-card"><div class="s">Morning</div>
+            <div class="app-chips"><i class="on">06:00</i><i>07:00</i><i>08:00</i></div></div>
+          <div class="app-card"><div class="s">Fasting reminder set · 10 hrs</div></div>
+          <div class="app-cta">Proceed</div></div>
+      </div></div></div>
+  </div>
+</div></section>
+
+<!-- REEL -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="chap reveal"><span class="chap-l">In motion</span></div>
+    <p class="lead reveal d1">The whole product, <em>alive</em>.</p>
+  </div>
+  <div class="reel" style="margin-top:50px"><div class="reel-track" id="reelTrack">
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s1.jpg" alt="Agilus interface screen 1" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>Agilus</b><div class="app-dot"></div></div>
+        <div class="app-search">Search tests</div>
+        <div class="app-chips"><i class="on">Popular</i><i>Thyroid</i></div>
+        <div class="app-card"><div class="r"><div class="t">Full Body</div><div class="pill">Book</div></div><div class="s">88 parameters</div></div>
+        <div class="app-cta">Home visit</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s2.jpg" alt="Agilus interface screen 2" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>CBC test</b></div>
+        <div class="app-card"><div class="t">₹ 349</div><div class="s">Results in 6 hrs</div></div>
+        <div class="app-card"><div class="s">Prep</div><div class="t">No fasting</div></div>
+        <div class="app-cta">Add to booking</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s3.png" alt="Agilus interface screen 3" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>Pick a slot</b></div>
+        <div class="app-chips"><i>8:00</i><i class="on">9:30</i><i>11:00</i></div>
+        <div class="app-card"><div class="r"><div class="t">Home visit</div><div class="s">Free</div></div></div>
+        <div class="app-cta">Confirm</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s4.jpg" alt="Agilus interface screen 4" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>On the way</b><div class="app-dot"></div></div>
+        <div class="app-card" style="text-align:center"><div class="t">Ravi · 8 min</div><div class="s">Certified · 4.9★</div></div>
+        <div class="app-bars"><b style="height:40%"></b><b style="height:70%"></b><b style="height:90%"></b><b style="height:60%"></b><b style="height:100%"></b></div>
+        <div class="app-cta">Track live</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s5.png" alt="Agilus interface screen 5" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>Report</b><div class="app-dot"></div></div>
+        <div class="app-card"><div class="r"><div class="t">Haemoglobin</div><div class="pill">Normal</div></div><div class="s">13.8 g/dL</div></div>
+        <div class="app-card"><div class="r"><div class="t">Vitamin D</div><div class="pill">Low</div></div></div>
+        <div class="app-cta">Share report</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s6.jpg" alt="Agilus interface screen 6" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>Trends</b></div>
+        <div class="app-card"><div class="s">Vitamin D over time</div>
+          <div class="app-bars"><b style="height:30%"></b><b style="height:50%"></b><b style="height:72%"></b><b style="height:95%"></b></div></div>
+        <div class="app-cta">View history</div></div></div>
+
+    <div class="rcard" style="--hc:#1479FF"><img class="ph" data-img="agilus-s7.png" alt="Agilus interface screen 7" loading="lazy" decoding="async">
+      <div class="app"><div class="app-top"><b>Your cart</b><div class="app-dot"></div></div>
+        <div class="app-card"><div class="r"><div class="t">Full Body Checkup</div><div class="s">₹1,299</div></div></div>
+        <div class="app-card"><div class="r"><div class="t">Total</div><div class="t">₹1,948</div></div><div class="s">2 items · Home visit</div></div>
+        <div class="app-cta">Proceed to pay</div></div></div>
+  </div></div>
+</section>
+
+<!-- OUTCOME -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="out reveal">
+    <p class="lead">A health task that feels <em>light</em>.</p>
+    <p>By fixing the whole journey instead of one screen, Agilus went from a clinical chore to something people can do
+      in a minute from their sofa, colourful and warm, but still calm and trustworthy where it counts.</p>
+  </div>
+</div></section>
+
+<!-- NEXT -->
+<footer class="next"><div class="wrap">
+  <span class="eyebrow">More work</span>
+  <a class="big" href="index.html?home#work">Back to case studies <span class="ar">→</span></a>
+  <div class="row">
+    <span>© 2026 Sree Krishanth · Product Designer &amp; Maker</span>
+    <span><a href="index.html?home">Portfolio</a> · Chennai, India</span>
+  </div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+  /* smooth scroll */
+  let lenis=null;
+  try{lenis=new Lenis({duration:1.1,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});}catch(e){}
+
+  const cursor=document.getElementById('cursor');
+  let tx=innerWidth/2,ty=innerHeight/2,cx=tx,cy=ty;
+  let tmx=0,tmy=0,mx=0,my=0,sc=0;
+  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;cursor.classList.add('on');
+    tmx=(e.clientX/innerWidth-.5);tmy=(e.clientY/innerHeight-.5);});
+
+  const blobs=[...document.querySelectorAll('.blob')];
+  const heroPhone=document.getElementById('heroPhone');
+  const floats=[...document.querySelectorAll('[data-float]')];
+
+  function frame(){
+    cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;
+    cursor.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%)';
+    mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
+    sc=lenis?lenis.scroll:scrollY;
+    blobs.forEach(b=>{const sp=+b.dataset.sp;b.style.transform='translate3d('+(mx*90*sp*14).toFixed(1)+'px,'+((my*90*sp*14)+sc*sp*.4).toFixed(1)+'px,0)';});
+    if(heroPhone){heroPhone.style.transform='translate3d(0,'+(sc*-0.035).toFixed(1)+'px,0) rotateX('+(my*5).toFixed(2)+'deg) rotateY('+(mx*7).toFixed(2)+'deg)';}
+    floats.forEach(el=>{const rect=el.getBoundingClientRect();const c=(rect.top+rect.height/2-innerHeight/2)/innerHeight;
+      el.style.transform='translate3d(0,'+(c*-22).toFixed(1)+'px,0)';});
+    requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+
+  /* loader reveal */
+  function reveal(){document.body.classList.remove('loading');document.body.classList.add('revealed');
+    if(lenis){lenis.start();function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);}}
+  if(lenis)lenis.stop();
+  addEventListener('load',()=>setTimeout(reveal,850));
+  setTimeout(reveal,1500); // fallback
+
+  /* duplicate reel for a seamless infinite loop */
+  const reelTrack=document.getElementById('reelTrack');
+  if(reelTrack)reelTrack.innerHTML+=reelTrack.innerHTML;
+
+  /* fill phone screenshots if provided */
+  document.querySelectorAll('img.ph[data-img]').forEach(img=>{
+    const f=img.getAttribute('data-img');
+    const probe=new Image();
+    probe.onload=()=>{img.src=f;};
+    probe.onerror=()=>{img.remove();};
+    probe.src=f;
+  });
+
+  /* broken-journey stages */
+  document.querySelectorAll('[data-stage]').forEach(st=>{
+    st.addEventListener('click',()=>st.classList.toggle('on'));
+    st.addEventListener('mouseenter',()=>cursor.classList.add('big'));
+    st.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
+  });
+
+  /* reveals */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.16});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* nav */
+  const nav=document.getElementById('nav');
+  function onScroll(y){nav.classList.toggle('scrolled',y>60);}
+  if(lenis)lenis.on('scroll',e=>onScroll(e.scroll||0));
+  addEventListener('scroll',()=>onScroll(scrollY));onScroll(0);
+
+  /* mobile bottom sheet */
+  (function(){
+    var burger=document.getElementById('burger'),sheet=document.getElementById('sheet'),
+        veil=document.getElementById('sheetVeil');
+    if(!burger)return;
+    function close(){if(!document.body.classList.contains('menu-open'))return;
+      document.body.classList.remove('menu-open');burger.setAttribute('aria-expanded','false');
+      if(typeof lenis!=='undefined'&&lenis)lenis.start();}
+    function open(){document.body.classList.add('menu-open');burger.setAttribute('aria-expanded','true');
+      if(typeof lenis!=='undefined'&&lenis)lenis.stop();}
+    burger.addEventListener('click',function(){document.body.classList.contains('menu-open')?close():open();});
+    var sx=document.getElementById('sheetX');if(sx)sx.addEventListener('click',close);
+    sheet.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setTimeout(close,10);});});
+    addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    addEventListener('resize',function(){if(innerWidth>820)close();});
+  })();
+</script>
+</body>
+</html>
